@@ -1,2 +1,2 @@
-# official_fds
-Official Project page of Infinite Mask Diffuion Model
+# official_redi
+Official Project page of ReDi
