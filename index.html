@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="ReDi: Rectified Discrete Flow — reducing factorization error in discrete flow models for efficient few-step and one-step generation.">
+  <meta name="keywords" content="ReDi, Rectified Discrete Flow, Discrete Flow Models, Few-Step Generation, One-Step Generation, Conditional Total Correlation">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReDi: Rectified Discrete Flow</title>
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PYVRSFMDRL"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+
+    gtag('js', new Date());
+
+    gtag('config', 'G-PYVRSFMDRL');
+  </script>
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
+  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="icon" href="./static/images/favicon.svg">
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script src="./static/js/bulma-carousel.min.js"></script>
+  <script src="./static/js/bulma-slider.min.js"></script>
+  <script src="./static/js/index.js"></script>
+
+  <script type="module" src="https://gradio.s3-us-west-2.amazonaws.com/4.8.0/gradio.js"></script>
+
+  <style>
+    #project-previews {
+      display: flex;
+      justify-content: space-around;
+      margin: 20px 0;
+      padding: 20px;
+    }
+
+    .project {
+      width: 300px;
+      /* Adjust as needed */
+      height: 320px;
+      /* Adjust as needed */
+      border: 1px solid #ddd;
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+
+    .project img {
+      width: 100%;
+      /* Make image fill the container */
+      height: 200px;
+      /* Adjust height as needed */
+      object-fit: cover;
+	  
+    }
+
+    .project h3,
+    .project p {
+      margin: 5px 0;
+    }
+
+    /* Hover effect */
+    .project:hover {
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    #project-previews a.project {
+      text-decoration: none;
+      /* Remove underline from links */
+      color: inherit;
+      /* Use the parent's text color */
+      display: block;
+      /* Make the anchor tag behave like a block element */
+    }
+
+    #project-previews a.project:hover {
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .project {
+      width: 300px;
+      height: 320px;
+      /* Remove the border */
+      border: none;
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+    .viewport-line {
+      border: 0;
+      border-top: 1px solid rgba(220, 220, 220, 0.5);
+      width: 100vw;                          /* 화면 전체 폭 */
+      margin-left: calc(50% - 50vw);         /* 컨테이너 가운데에서 화면 기준으로 확장 */
+      margin-right: calc(50% - 50vw);
+      margin-top: 24px;
+      margin-bottom: 24px;
+    }
+
+
+    .carousel .item {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 30vw;     
+      min-height: 180px;
+      max-height: 400px;
+      border: none;
+    }
+
+    .carousel .item .box {
+      display: flex;
+      justify-content: center;
+	flex-direction: column; 
+      align-items: center;
+      height: 20vw;
+      max-height: 370px;
+      border: none;
+		 background-color: transparent; 
+    }
+    .carousel .item .tbox {
+      display: flex;
+      justify-content: center;
+	flex-direction: column; 
+      align-items: center;
+      height: 00px;
+      border: none;
+		 background-color: transparent; 
+		max-width:60%
+    }
+
+
+    .carousel .item .rbox {
+      display: flex;
+      justify-content: center;
+	flex-direction: row; 
+      align-items: center;
+      height: 300px;
+      border: none;
+		 background-color: transparent; 
+		/* max-width:60% */
+    }
+.carousel .item .textbox {
+  display: flex;
+  justify-content: center;
+  /* flex-direction: row;  */
+  align-items: center;
+  height: 250px;
+  border: none;
+  background-color: transparent;
+
+  max-width: 35%;          
+  /* width: 100%;                  */
+  text-align: center;        
+  white-space: normal;          
+  overflow-wrap: break-word;   
+  word-wrap: break-word;    
+margin: 1px 1px; 
+}
+ .carousel .item h4 {
+    margin: 0 0 7px;
+    font-size: 18px;
+    letter-spacing: .2px;
+	  white-space: pre-line;
+	  text-align: center; 
+  }
+	  
+.carousel .item h4 .title-text {
+  font-size: 21px;     /* 원하는 크기로 설정 */
+	color: #000000; 
+}
+
+    .carousel .item img {
+      max-width: 80%;
+	  /* max-height: 85%;  */
+      /* height: 100%; */
+      /* Make the image fill the container's height */
+      object-fit: cover;
+		margin: 1px 0; 
+      /* Ensures the image covers the container while maintaining aspect ratio */
+    }
+
+.carousel .item .box .layout-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 10px; /* 셀 사이 간격 */
+        table-layout: fixed; /* 셀 너비 고정 (오디오 튀어나감 방지) */
+    }
+.carousel .item .box .layout-table .input-cell {
+        width: 25%; /* 왼쪽 25% */
+        vertical-align: middle;
+    }
+   .carousel .item .box .layout-table .output-cell {
+        width: 75%; /* 오른쪽 75% */
+        vertical-align: middle;
+    }
+   .carousel .item .box .layout-table .output-cell .inner-table {
+        width: 100%;
+        table-layout: fixed;
+        text-align: center;
+    }
+ .carousel .item .box .layout-table .output-cell .inner-table  .audio-player {
+        width: 95%; /* 셀 안에서 꽉 차게 */
+        height: 40px;
+    }
+    /* 텍스트 박스 스타일 */
+  .carousel .item .box .layout-table .input-cell .text-condition-box {
+        background-color: #f4f4f4;
+        padding: 15px;
+        border-radius: 5px;
+        color: #333333; /* 글자색 검정 강제 */
+        font-style: italic;
+        text-align: center;
+        word-wrap: break-word; /* 긴 단어 줄바꿈 */
+    }
+
+    .carousel .item .box .layout-table .input-cell .text-condition-box {
+       display: flex;
+      justify-content: center;
+  	flex-direction: column; 
+      align-items: center;
+      height: 00px;
+      border: none;
+		 background-color: transparent; 
+		max-width:60%
+    }
+
+    .carousel .item .box .layout-table .output-cell .inner-table  .model-name-cell {
+      display: flex;
+      justify-content: center;
+	flex-direction: column; 
+      align-items: center;
+      height: 00px;
+      border: none;
+		 background-color: transparent; 
+		max-width:60%
+    }
+
+    .prompt-with-plus{
+  text-align: center;      /* 필요하면 */
+}
+
+.prompt-with-plus .plus-sign{
+  display: block;          /* 이게 핵심: 다음 줄로 */
+  font-weight: 900;
+  font-size: 2.3em;
+  color: #ff2563;
+  margin-top: 1px;
+  line-height: 0.1;
+}
+
+.example-group {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding-bottom: 8px;
+}
+
+.example-group .img-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 14px;
+  row-gap: 14px;
+}
+
+.example-group .task-title {
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #222;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #bbb;
+}
+
+.example-group .col-labels {
+  display: flex;
+  justify-content: space-around;
+  padding: 4px 0 6px;
+  border-bottom: 1px solid #ddd;
+  margin-bottom: -4px;
+}
+
+.example-group .col-labels span {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #444;
+  flex: 1;
+  text-align: center;
+}
+
+.example-group img {
+  width: 100%;
+  display: block;
+  border-radius: 6px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.09);
+}
+
+/* Top "Other Projects" sticky bar */
+.other-projects-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 24px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+.other-projects-bar .brand {
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.5px;
+  color: #1a1a1a;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+.other-projects-bar .brand:hover {
+  opacity: 0.65;
+}
+.other-projects-bar .dropdown-trigger .button {
+  font-weight: 600;
+  border-radius: 999px;
+}
+.other-projects-bar .dropdown-content {
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+/* Keep paper title on a single line; shrink with viewport so it always fits */
+.publication-title {
+  white-space: nowrap;
+  font-size: clamp(1.3rem, 3.4vw, 2.6rem) !important;
+  line-height: 1.15 !important;
+}
+@media (max-width: 600px) {
+  .publication-title {
+    white-space: normal;
+  }
+}
+
+  </style>
+
+
+
+</head>
+<body id="top">
+
+<!-- Top bar: brand + More Researchs dropdown -->
+<div class="other-projects-bar">
+  <a href="#top" class="brand">ReDi</a>
+  <div class="dropdown is-hoverable is-right">
+    <div class="dropdown-trigger">
+      <button class="button is-small" aria-haspopup="true" aria-controls="other-projects-menu">
+        <span>More Research</span>
+        <span class="icon is-small">
+          <i class="fas fa-angle-down" aria-hidden="true"></i>
+        </span>
+      </button>
+    </div>
+    <div class="dropdown-menu" id="other-projects-menu" role="menu">
+      <div class="dropdown-content">
+        <a href="#top" class="dropdown-item">ReDi</a>
+        <a href="https://Ugness.github.io/official_imdm/" class="dropdown-item">IMDM</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">ReDi: Rectified Discrete Flow</h1>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">
+              <a href="https://sites.google.com/view/jaehoon-yoo/">Jaehoon Yoo</a></span>,
+            <span class="author-block">
+              <a href="https://github.com/wjhjkim/">Wonjung Kim</a></span>,
+            <span class="author-block">
+              <a href="https://maga33.github.io/">Seunghoon Hong</a>
+            </span>
+          </div>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">KAIST</span>
+          </div>
+
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <!-- PDF Link. -->
+              <span class="link-block">
+                <a href="https://arxiv.org/pdf/2507.15897"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fas fa-file-pdf"></i>
+                  </span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://arxiv.org/abs/2507.15897"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="ai ai-arxiv"></i>
+                  </span>
+                  <span>arXiv</span>
+                </a>
+              </span>
+
+              <!-- Code Link. -->
+              <span class="link-block">
+                <a href="https://github.com/Ugness/ReDi"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fab fa-github"></i>
+                  </span>
+                  <span>Code</span>
+                  </a>
+              </span>
+
+              <!-- Dataset Link. -->
+              <span class="link-block">
+                <a href="https://huggingface.co/Ugness/ReDi"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="far fa-file"></i>
+                  </span>
+                  <span>Model</span>
+                  </a>
+              </span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-body">
+      <div class="container is-max-desktop has-text-centered">
+          <h3 class="title is-5">TL;DR: We introduce Rectified Discrete Flow (ReDi), a novel iterative method that reduces factorization error by rectifying the coupling between source and target distribution.</h3>
+          <div class="content has-text-centered mt-4">
+              <img src="./static/images/redi_main.png" class="main_figure" style="max-width:860px; width:100%; border-radius:6px;"/>
+          </div>
+          <p class="is-size-6 has-text-grey mt-2">
+            ReDi reduces the underlying factorization error of discrete flow models, enabling high-quality few-step generation on
+            <a href="#imagenet">ImageNet 256x256</a> and <a href="#openwebtext">OpenWebText</a>.
+          </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="hero is-light is-small">
+    <div class="hero-body">
+        <div class="container is-max-desktop has-text-centered">
+          <h2 class="title is-3">Abstract</h2>
+          <div class="content has-text-justified">
+          <p>
+            Discrete Flow-based Models (DFMs) are powerful generative models for high-quality discrete data but typically suffer from slow sampling speeds due to their reliance on iterative decoding processes.
+            This reliance on a multi-step process originates from the factorization approximation of DFMs, which is necessary for handling high-dimensional data.
+            In this paper, we analyze the factorization approximation error using <strong>Conditional Total Correlation (TC)</strong>, and reveal its dependence on the coupling.
+            To address the challenge of efficient few-step generation, we propose <strong>Rectified Discrete Flow (ReDi)</strong>, a novel iterative method that reduces the underlying factorization error (measured as Conditional TC) by rectifying the coupling between source and target distributions.
+            We theoretically prove that each ReDi step guarantees a monotonic decreasing Conditional TC, ensuring its convergence.
+            Empirically, ReDi significantly reduces Conditional TC and enables few-step generation.
+            Moreover, we demonstrate that the rectified couplings are well-suited for training efficient one-step models on image generation.
+            ReDi offers a simple and theoretically grounded approach for tackling the few-step challenge, providing a new perspective on efficient discrete data synthesis.
+          </p>
+          </div>
+        </div>
+    </div>
+</section>
+
+<!-- Key Innovations -->
+<section class="section" style="background:#ffffff;" id="key-innovations">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Key Innovations</h2>
+    <div class="columns is-centered">
+      <div class="column">
+        <div class="box" style="background:#fbfbfb; border:1px solid rgba(0,0,0,0.06); box-shadow:none;">
+          <div class="content">
+            <ol style="font-size:1.05rem; line-height:1.7;">
+              <li>
+                <strong>Factorization error of discrete flows quantified via Conditional Total Correlation.</strong>
+                <p class="mt-1 mb-0">
+                  We analyze the factorization approximation error of Discrete Flow-based Models through the lens of Conditional Total Correlation (TC), and reveal that this error is governed by the coupling between source and target distributions — providing a clear, measurable handle on the few-step bottleneck.
+                </p>
+              </li>
+              <li>
+                <strong>Rectified Discrete Flow (ReDi): coupling rectification with convergence guarantees.</strong>
+                <p class="mt-1 mb-0">
+                  ReDi is a simple iterative procedure that rectifies the source–target coupling to reduce factorization error. We theoretically prove that each ReDi step monotonically decreases Conditional TC, guaranteeing convergence — without changing the underlying flow architecture.
+                </p>
+              </li>
+              <li>
+                <strong>Few-step and one-step generation on text and image benchmarks.</strong>
+                <p class="mt-1 mb-0">
+                  ReDi empirically reduces Conditional TC and enables strong few-step generation on ImageNet 256x256 (image) and OpenWebText (text). The rectified couplings further serve as effective targets for training efficient one-step image generators.
+                </p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<hr class="viewport-line">
+
+<!-- ImageNet Results -->
+<section class="section py-2" id="imagenet">
+  <div class="container has-text-centered">
+    <div class="box" style="background:#fbfbfb; border:1px solid rgba(0,0,0,0.06); box-shadow:none;">
+      <h3 class="title is-3 mb-2">Image Generation on ImageNet 256x256</h3>
+      <p class="mt-0 mb-0">
+        Rectified couplings produced by ReDi enable strong few-step and one-step image generation on ImageNet 256x256.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section pt-2 pb-5">
+  <div class="container is-max-desktop has-text-centered">
+    <div class="content">
+      <div style="background:#ffffff; max-width:1000px; width:100%; margin:0 auto; padding:40px 24px; border-radius:6px; box-shadow:0 2px 10px rgba(0,0,0,0.09); box-sizing:border-box;">
+        <img src="./static/images/image_sample/compare_qual.png" alt="ReDi qualitative image generation comparison on ImageNet 256x256" style="max-width:950px; width:100%; display:block; margin:0 auto;"/>
+      </div>
+    </div>
+    <p class="is-size-6 has-text-grey mt-3 has-text-centered">
+      <!-- TODO: Add caption describing the ImageNet 256x256 qualitative figure here. -->
+      Qualitative comparison of generated samples on ImageNet 256x256 across baselines and ReDi at small step counts.
+    </p>
+  </div>
+</section>
+
+<hr class="viewport-line">
+
+<!-- OpenWebText Results -->
+<section class="section py-2" id="openwebtext">
+  <div class="container has-text-centered">
+    <div class="box" style="background:#fbfbfb; border:1px solid rgba(0,0,0,0.06); box-shadow:none;">
+      <h3 class="title is-3 mb-2">Text Generation on OpenWebText</h3>
+      <p class="mt-0 mb-0">
+        ReDi reduces Conditional TC and improves few-step text generation quality on OpenWebText.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section pt-2 pb-5">
+  <div class="container is-max-desktop has-text-centered">
+    <div class="content">
+      <div style="background:#ffffff; max-width:1000px; width:100%; margin:0 auto; padding:40px 24px; border-radius:6px; box-shadow:0 2px 10px rgba(0,0,0,0.09); box-sizing:border-box;">
+        <img src="./static/images/text_score/openwebtext_ppl_entropy.png" alt="ReDi generative perplexity and entropy on OpenWebText" style="max-width:950px; width:100%; display:block; margin:0 auto;"/>
+      </div>
+    </div>
+    <p class="is-size-6 has-text-grey mt-3 has-text-centered">
+      <!-- TODO: Add caption describing the OpenWebText figure here. -->
+      Generative perplexity and entropy on OpenWebText across few-step regimes.
+    </p>
+  </div>
+</section>
+	
+<section class="section" id="bibtex">
+  <div class="container is-max-desktop content">
+    <h2 class="title">Citation</h2>
+<pre><code>@misc{yoo2025redirectifieddiscreteflow,
+      title={ReDi: Rectified Discrete Flow},
+      author={Jaehoon Yoo and Wonjung Kim and Seunghoon Hong},
+      year={2025},
+      eprint={2507.15897},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2507.15897},
+}</code></pre>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <!-- <div class="content has-text-centered">
+      <a class="icon-link"
+         href="https://arxiv.org/pdf/2507.15897">
+        <i class="fas fa-file-pdf"></i>
+      </a>
+      <a class="icon-link" href="https://github.com/Ugness/ReDi" class="external-link" disabled>
+        <i class="fab fa-github"></i>
+      </a>
+    </div> -->
+   
+  </div>
+</footer>
+
+</body>
+</html>
